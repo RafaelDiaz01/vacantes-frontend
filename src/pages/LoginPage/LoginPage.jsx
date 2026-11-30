@@ -2,23 +2,37 @@ import { useState } from "react";
 import MailOutlinedIcon from "@mui/icons-material/MailOutlined";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-
+import { Navigate, useLocation } from "react-router-dom";
+import { useAuth } from "../../auth/useAuth";
+import { getPostLoginPath, LOGIN_NOTICES } from "../../routes/authRedirect";
+import LoginNotice from "./LoginNotice.jsx";
+ 
 // Import components located in the same LoginPage folder
 import InputField, { LogoBrand } from "./InputFiled.jsx";
-
+ 
 // Main Login Page View Component
 export default function LoginPage() {
   // Local state for user email, password, and remember option
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-
+ 
+  // Session state and redirect info sent by ProtectedRoute
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  const notice = LOGIN_NOTICES[location.state?.reason];
+ 
   // Form submit handler function
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log("Login submitted:", { email, password, rememberMe });
   };
-
+ 
+  // Once signed in, return to the page the user tried to open
+  if (isAuthenticated) {
+    return <Navigate to={getPostLoginPath(location.state)} replace />;
+  }
+ 
   return (
     <div className="flex min-h-screen flex-col justify-between bg-[var(--color-background)] font-[family-name:var(--font-family-base)]">
       {/* Main Form Content Area */}
@@ -28,7 +42,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-between mb-6">
             <LogoBrand iconSize={20} containerSize="size-9" />
           </div>
-
+ 
           {/* Section Titles */}
           <div className="mb-10">
             <h1 className="text-[length:var(--font-size-headline-md)] font-[number:var(--font-weight-bold)] leading-[var(--line-height-headline-md)] text-[color:var(--color-text-primary)]">
@@ -39,7 +53,10 @@ export default function LoginPage() {
               selección activos.
             </p>
           </div>
-
+ 
+          {/* Redirect reason (session expired or not signed in) */}
+          <LoginNotice notice={notice} />
+ 
           {/* Login Form Section */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <InputField
@@ -52,7 +69,7 @@ export default function LoginPage() {
               onChange={(e) => setEmail(e.target.value)}
               icon={MailOutlinedIcon}
             />
-
+ 
             <InputField
               id="password"
               type="password"
@@ -63,7 +80,7 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               icon={LockOutlinedIcon}
             />
-
+ 
             {/* Remember Me Checkbox */}
             <div className="flex items-center gap-2 pt-1">
               <input
@@ -80,7 +97,7 @@ export default function LoginPage() {
                 Recordar mi sesión en este dispositivo
               </label>
             </div>
-
+ 
             {/* Submit Action Button */}
             <button
               type="submit"
@@ -95,3 +112,4 @@ export default function LoginPage() {
     </div>
   );
 }
+ 
