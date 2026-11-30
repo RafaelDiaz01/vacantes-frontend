@@ -63,6 +63,8 @@ export default function InputField(props) {
           type={inputType}
           required={props.required}
           placeholder={props.placeholder}
+          autoComplete={props.autoComplete}
+          disabled={props.disabled}
           value={props.value}
           onChange={props.onChange}
           className="h-[var(--input-height)] w-full rounded-[var(--input-radius)] bg-[var(--color-primary-light)] pl-10 pr-10 text-[length:var(--input-font-size)] text-[color:var(--input-text)] placeholder-[color:var(--input-placeholder)] border border-transparent transition-colors duration-150 focus:border-[color:var(--input-border-focus)] focus:bg-[var(--color-surface)] focus:outline-none focus:shadow-[var(--input-focus-shadow)]"
@@ -72,6 +74,7 @@ export default function InputField(props) {
         {isPassword && (
           <button
             type="button"
+            disabled={props.disabled}
             onClick={() => setShowPassword(!showPassword)}
             aria-label={showPassword ? "Hide password" : "Show password"}
             className="absolute right-3 flex items-center text-[color:var(--color-text-placeholder)] hover:text-[color:var(--color-text-secondary)] focus:outline-none"
