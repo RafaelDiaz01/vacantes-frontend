@@ -5,19 +5,18 @@ import WorkOutline from "@mui/icons-material/WorkOutlineOutlined";
 import LocationOnOutlined from "@mui/icons-material/LocationOnOutlined";
 import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
 import EmailOutlined from "@mui/icons-material/EmailOutlined";
+import PersonOutline from "@mui/icons-material/PersonOutlineOutlined";
 import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
 import LanguageOutlined from "@mui/icons-material/LanguageOutlined";
 import ArrowBack from "@mui/icons-material/ArrowBack";
 import ArrowForward from "@mui/icons-material/ArrowForward";
 import WorkOffOutlined from "@mui/icons-material/WorkOffOutlined";
 
-import { VACANCY_DATA } from "../../../data/vacancies.js";
 import {
   Section,
   KeyDetail,
   CheckItem,
   BulletItem,
-  BenefitItem,
   ContactRow,
   bodyTextStyle,
   getIconSize,
@@ -52,21 +51,57 @@ function UnavailableState() {
   );
 }
 
+function getListText(item) {
+  if (typeof item === "string" || typeof item === "number") return item;
+  return item?.text ?? item?.descripcion ?? item?.nombre ?? "";
+}
+
 // Simple and clear component definition using standard props
-export default function VacanteModal(props) {
+export default function VacanteModal({
+  open,
+  vacante,
+  onVolver,
+  onPostular,
+}) {
   const dialogRef = useRef(null);
 
-  // Fallback values defined simply
-  const isOpen = props.open !== undefined ? props.open : true;
-  const vacancy = props.vacante || VACANCY_DATA;
-  const isUnavailable = !vacancy || vacancy.isAvailable === false;
+  const isOpen = open !== undefined ? open : true;
+  const vacancy = vacante;
+  const isUnavailable =
+    !vacancy ||
+    vacancy.isAvailable === false ||
+    vacancy.disponible === false;
+  const contact = vacancy?.contact ?? vacancy?.contacto;
+  const company =
+    vacancy?.company ??
+    vacancy?.companyName ??
+    vacancy?.empresa ??
+    (typeof contact === "string"
+      ? contact
+      : contact?.name ?? contact?.nombre);
+  const description = vacancy?.description ?? vacancy?.descripcion;
+  const responsibilities = Array.isArray(vacancy?.responsibilities)
+    ? vacancy.responsibilities
+    : Array.isArray(vacancy?.responsabilidades)
+      ? vacancy.responsabilidades
+      : [];
+  const requirements = Array.isArray(vacancy?.requirements)
+    ? vacancy.requirements
+    : Array.isArray(vacancy?.requisitos)
+      ? vacancy.requisitos
+      : [];
+  const benefits = Array.isArray(vacancy?.benefits)
+    ? vacancy.benefits
+    : Array.isArray(vacancy?.beneficios)
+      ? vacancy.beneficios
+      : [];
 
   useEffect(() => {
     if (!isOpen) return;
 
     const handleKeyDown = (e) => {
-      if (e.key === "Escape" && props.onVolver) {
-        props.onVolver();
+      if (e.key === "Escape" && onVolver) {
+        onVolver();
       }
     };
 
@@ -82,41 +117,64 @@ export default function VacanteModal(props) {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
     };
-  }, [isOpen, props.onVolver]);
+  }, [isOpen, onVolver]);
 
   if (!isOpen) return null;
 
-  // Contact list prepared cleanly
   const contactList = [];
-  if (vacancy.contact?.name) {
+  if (typeof contact === "string" && contact.trim()) {
     contactList.push({
       icon: PersonOutline,
       label: "Contacto",
-      value: vacancy.contact.name,
+      value: contact,
     });
   }
-  if (vacancy.contact?.email) {
+  const contactName =
+    contact &&
+    typeof contact === "object" &&
+    (contact.name ?? contact.nombre);
+  const contactEmail =
+    contact &&
+    typeof contact === "object" &&
+    (contact.email ?? contact.correo);
+  const contactPhone =
+    contact &&
+    typeof contact === "object" &&
+    (contact.phone ?? contact.telefono);
+  const contactWebsite =
+    contact &&
+    typeof contact === "object" &&
+    (contact.website ?? contact.sitio_web);
+
+  if (contactName) {
+    contactList.push({
+      icon: PersonOutline,
+      label: "Contacto",
+      value: contactName,
+    });
+  }
+  if (contactEmail) {
     contactList.push({
       icon: EmailOutlined,
       label: "Correo",
-      value: vacancy.contact.email,
-      href: `mailto:${vacancy.contact.email}`,
+      value: contactEmail,
+      href: `mailto:${contactEmail}`,
     });
   }
-  if (vacancy.contact?.phone) {
+  if (contactPhone) {
     contactList.push({
       icon: PhoneOutlined,
       label: "Teléfono",
-      value: vacancy.contact.phone,
-      href: `tel:${vacancy.contact.phone.replace(/\s/g, "")}`,
+      value: contactPhone,
+      href: `tel:${String(contactPhone).replace(/\s/g, "")}`,
     });
   }
-  if (vacancy.contact?.website) {
+  if (contactWebsite) {
     contactList.push({
       icon: LanguageOutlined,
       label: "Sitio web",
-      value: vacancy.contact.website,
-      href: vacancy.contact.website,
+      value: contactWebsite,
+      href: contactWebsite,
       isExternal: true,
     });
   }
@@ -128,7 +186,7 @@ export default function VacanteModal(props) {
     >
       <div
         className="absolute inset-0 bg-[var(--overlay-bg)] backdrop-blur-[var(--overlay-blur)]"
-        onClick={props.onVolver}
+        onClick={onVolver}
         aria-hidden="true"
       />
 
@@ -146,13 +204,15 @@ export default function VacanteModal(props) {
               id="vacante-titulo"
               className="text-[length:var(--font-size-headline-sm)] leading-[var(--line-height-headline-sm)] font-[number:var(--font-weight-bold)] tracking-[var(--letter-spacing-headline-md)] break-words text-[color:var(--color-text-primary)] sm:text-[length:var(--font-size-headline-md)] sm:leading-[var(--line-height-headline-md)]"
             >
-              {isUnavailable ? "Vacante no disponible" : vacancy.title}
+              {isUnavailable
+                ? "Vacante no disponible"
+                : vacancy.title ?? vacancy.nombre ?? "Detalles de la vacante"}
             </h2>
 
             {!isUnavailable && (
               <div className="mt-[var(--spacing-1)] flex flex-wrap items-center gap-x-[var(--spacing-2)] text-[length:var(--font-size-body-sm)] leading-[var(--line-height-body-sm)]">
                 <span className="font-[number:var(--font-weight-medium)] text-[color:var(--color-text-secondary)]">
-                  {vacancy.company}
+                  {company}
                 </span>
                 {vacancy.isVerified && (
                   <Verified
@@ -178,7 +238,7 @@ export default function VacanteModal(props) {
 
           <button
             type="button"
-            onClick={props.onVolver}
+            onClick={onVolver}
             aria-label="Cerrar y volver al listado"
             className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius-default)] text-[color:var(--color-text-muted)] transition-colors duration-150 ease-in-out hover:bg-[var(--color-surface-subtle)] hover:text-[color:var(--color-text-primary)] focus-visible:outline-none focus-visible:shadow-[var(--shadow-focus)] sm:size-8"
           >
@@ -195,60 +255,72 @@ export default function VacanteModal(props) {
                 <KeyDetail
                   icon={WorkOutline}
                   label="Tipo de contrato"
-                  value={vacancy.contractType}
+                  value={
+                    vacancy.contractType ??
+                    vacancy.tipo_empleo ??
+                    vacancy.employmentType
+                  }
                 />
                 <KeyDetail
                   icon={LocationOnOutlined}
                   label="Ubicación"
-                  value={vacancy.location}
+                  value={vacancy.location ?? vacancy.ubicacion}
                 />
                 <KeyDetail
                   icon={PaymentsOutlined}
                   label="Sueldo"
-                  value={vacancy.salary}
+                  value={vacancy.salary ?? vacancy.sueldo}
                 />
               </dl>
 
-              <Section title="Descripción del puesto">
-                <p className={bodyTextStyle}>
-                  {vacancy.description?.beforeText}
-                  <strong className="font-[number:var(--font-weight-bold)] text-[color:var(--color-text-primary)]">
-                    {vacancy.description?.highlightText}
-                  </strong>
-                  {vacancy.description?.afterText}
-                </p>
-              </Section>
+              {description && (
+                <Section title="Descripción del puesto">
+                  <p className={bodyTextStyle}>
+                    {typeof description === "string" ? (
+                      description
+                    ) : (
+                      <>
+                        {description.beforeText ?? description.before_text}
+                        <strong className="font-[number:var(--font-weight-bold)] text-[color:var(--color-text-primary)]">
+                          {description.highlightText ??
+                            description.highlight_text}
+                        </strong>
+                        {description.afterText ??
+                          description.after_text ??
+                          description.text}
+                      </>
+                    )}
+                  </p>
+                </Section>
+              )}
 
-              {vacancy.responsibilities?.length > 0 && (
+              {responsibilities.length > 0 && (
                 <Section title="Responsabilidades clave">
                   <ul className="space-y-[var(--spacing-2)]">
-                    {vacancy.responsibilities.map((item) => (
-                      <CheckItem key={item} text={item} />
+                    {responsibilities.map((item, index) => (
+                      <CheckItem key={index} text={getListText(item)} />
                     ))}
                   </ul>
                 </Section>
               )}
 
-              {vacancy.requirements?.length > 0 && (
+              {requirements.length > 0 && (
                 <Section title="Requisitos indispensables">
                   <ul className="space-y-[var(--spacing-2)]">
-                    {vacancy.requirements.map((item) => (
-                      <BulletItem key={item} text={item} />
+                    {requirements.map((item, index) => (
+                      <BulletItem key={index} text={getListText(item)} />
                     ))}
                   </ul>
                 </Section>
               )}
 
-              {vacancy.benefits?.length > 0 && (
+              {benefits.length > 0 && (
                 <Section title="Beneficios del equipo">
-                  <ul className="mt-[var(--spacing-3)] grid grid-cols-1 gap-[var(--spacing-3)] sm:grid-cols-2">
-                    {vacancy.benefits.map((benefit) => (
-                      <BenefitItem
-                        key={benefit.id}
-                        text={benefit.text}
-                        icon={benefit.icon}
-                        bgColor={benefit.bgColor}
-                        textColor={benefit.textColor}
+                  <ul className="space-y-[var(--spacing-2)]">
+                    {benefits.map((benefit, index) => (
+                      <BulletItem
+                        key={benefit.id ?? index}
+                        text={getListText(benefit)}
                       />
                     ))}
                   </ul>
@@ -282,7 +354,7 @@ export default function VacanteModal(props) {
         <footer className="flex flex-col-reverse gap-[var(--spacing-3)] border-t border-[color:var(--color-border)] bg-[var(--color-background)] px-[var(--spacing-4)] py-[var(--spacing-4)] sm:flex-row sm:items-center sm:justify-end sm:px-[var(--spacing-6)]">
           <button
             type="button"
-            onClick={props.onVolver}
+            onClick={onVolver}
             className={secondaryButton}
           >
             <ArrowBack sx={getIconSize(1)} aria-hidden="true" />
@@ -292,7 +364,7 @@ export default function VacanteModal(props) {
           {!isUnavailable && (
             <button
               type="button"
-              onClick={props.onPostular}
+              onClick={onPostular}
               className={primaryButton}
             >
               Postularme a esta vacante
