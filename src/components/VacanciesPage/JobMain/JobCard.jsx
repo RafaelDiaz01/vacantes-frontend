@@ -9,7 +9,7 @@ import VacanteModal from "../VacanciesModal/VacanciesModal.jsx";
  *
  * @param {Object} props
  * @param {string} props.title - Job title shown on the card.
- * @param {string} props.company - Company name.
+ * @param {string} props.contact - Contact information.
  * @param {string} props.location - Job location.
  * @param {string} props.type - Job or contract type.
  * @param {string} props.salary - Salary information.
@@ -19,11 +19,12 @@ import VacanteModal from "../VacanciesModal/VacanciesModal.jsx";
  */
 export default function JobCard({
   title,
-  company,
+  contact,
   location,
   type,
   salary,
   vacante,
+  description,
   onPostular,
 }) {
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
@@ -31,12 +32,13 @@ export default function JobCard({
   // Preserve compatibility with cards that only provide the original fields,
   // while allowing callers to pass the complete vacancy object for the modal.
   const vacancyDetails = {
+    ...vacante,
     title,
-    company,
+    contact,
     location,
     salary,
+    description,
     contractType: type,
-    ...vacante,
   };
 
   const handleCloseDetails = () => setIsDetailsOpen(false);
@@ -51,7 +53,7 @@ export default function JobCard({
               {title}
             </h3>
             <p className="text-[var(--font-size-label-md)] text-[var(--color-text-tertiary)] mb-3">
-              {company}
+              {contact}
             </p>
 
             <div className="flex flex-wrap gap-2">
